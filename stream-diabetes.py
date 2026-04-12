@@ -2,38 +2,107 @@ import pickle
 import streamlit as st
 import pandas as pd
 
-# Load model (pipeline Random Forest)
+# =========================
+# LOAD MODEL
+# =========================
 model = pickle.load(open('diabetes_model (2).sav', 'rb'))
 
-# Judul
+# =========================
+# HEADER
+# =========================
+st.set_page_config(page_title="Prediksi Diabetes", layout="wide")
+
 st.title('🩺 Prediksi Diabetes')
 st.write("Masukkan data kesehatan untuk memprediksi kemungkinan diabetes")
 
-# INPUT USER
-col1, col2, col3, col4 = st.columns(4)
+st.markdown("---")
 
-with col1:
-    Pregnancies = st.number_input('Kehamilan', 0, 15)
-with col2:
-    Glucose = st.number_input('Glukosa', 50, 400)
-with col3:
-    BloodPressure = st.number_input('Tekanan Darah', 40, 200)
-with col4:
-    Age = st.number_input('Usia', 10, 100)
+# =========================
+# LAYOUT: INFO + FORM
+# =========================
+col_info, col_form = st.columns([1, 2])
 
-col5, col6, col7, col8 = st.columns(4)
+# =========================
+# KIRI: INFO RANGE
+# =========================
+with col_info:
+    st.info("""
+    📊 **Panduan Input Nilai Normal**
 
-with col5:
-    Insulin = st.number_input('Insulin', 0, 1000)
-with col6:
-    BMI = st.number_input('BMI', 10.0, 60.0)
-with col7:
-    DiabetesPedigreeFunction = st.number_input('Riwayat Diabetes', 0.0, 2.5)
-with col8:
-    SkinThickness = st.number_input('Ketebalan Kulit', 0, 100)
+    **Glukosa**
+    - Normal: 70 - 140
+    - Tinggi: > 140
 
+    **Tekanan Darah**
+    - Normal: 60 - 80 mmHg
+
+    **BMI**
+    - Normal: 18.5 - 24.9
+    - Overweight: > 25
+
+    **Insulin**
+    - Normal: 16 - 166
+
+    **Ketebalan Kulit**
+    - Normal: 10 - 50 mm
+
+    **Riwayat Diabetes**
+    - Rendah: 0.0 - 0.3
+    - Sedang: 0.3 - 0.7
+    - Tinggi: > 0.7
+
+    **Usia**
+    - Risiko meningkat: > 40 tahun
+    """)
+
+# =========================
+# KANAN: FORM INPUT
+# =========================
+with col_form:
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    with col1:
+        Pregnancies = st.number_input('Kehamilan', 0, 15)
+        st.caption("Jumlah kehamilan")
+
+    with col2:
+        Glucose = st.number_input('Glukosa', 50, 400)
+        st.caption("Normal: 70 - 140")
+
+    with col3:
+        BloodPressure = st.number_input('Tekanan Darah', 40, 200)
+        st.caption("Normal: 60 - 80 mmHg")
+
+    with col4:
+        Age = st.number_input('Usia', 10, 100)
+        st.caption("Risiko meningkat > 40")
+
+    col5, col6, col7, col8 = st.columns(4)
+
+    with col5:
+        Insulin = st.number_input('Insulin', 0, 1000)
+        st.caption("Normal: 16 - 166")
+
+    with col6:
+        BMI = st.number_input('BMI', 10.0, 60.0)
+        st.caption("Normal: 18.5 - 24.9")
+
+    with col7:
+        DiabetesPedigreeFunction = st.number_input('Riwayat Diabetes', 0.0, 2.5)
+        st.caption("0.0 rendah | >0.7 tinggi")
+
+    with col8:
+        SkinThickness = st.number_input('Ketebalan Kulit', 0, 100)
+        st.caption("Normal: 10 - 50 mm")
+
+# =========================
 # PREDIKSI
-if st.button('🔍 Prediksi'):
+# =========================
+st.markdown("---")
+
+if st.button('🔍 Prediksi Diabetes'):
+
     input_data = pd.DataFrame(
         [[Pregnancies, Glucose, BloodPressure, SkinThickness,
           Insulin, BMI, DiabetesPedigreeFunction, Age]],
@@ -44,10 +113,22 @@ if st.button('🔍 Prediksi'):
     )
 
     prediction = model.predict(input_data)
+    probability = model.predict_proba(input_data)
 
+    prob_diabetes = probability[0][1] * 100
+
+    # =========================
+    # HASIL
+    # =========================
     if prediction[0] == 1:
-        st.error('⚠️ Pasien berisiko Diabetes')
+        st.error(f'⚠️ Pasien berisiko Diabetes ({prob_diabetes:.2f}%)')
     else:
-        st.success('✅ Pasien tidak berisiko Diabetes')
+        st.success(f'✅ Pasien tidak berisiko Diabetes ({100 - prob_diabetes:.2f}%)')
 
+    # Progress bar visual
+    st.progress(int(prob_diabetes))
+
+    # =========================
+    # CATATAN
+    # =========================
     st.info("Catatan: Ini hanya prediksi berbasis machine learning, bukan diagnosis medis.")
