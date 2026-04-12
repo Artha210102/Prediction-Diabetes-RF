@@ -3,6 +3,20 @@ import streamlit as st
 import pandas as pd
 
 # =========================
+# FUNGSI RESET (CALLBACK)
+# =========================
+# Fungsi ini akan dijalankan SEBELUM halaman dimuat ulang
+def reset_inputs():
+    st.session_state['preg'] = 0
+    st.session_state['gluc'] = 50
+    st.session_state['bp'] = 40
+    st.session_state['age'] = 10
+    st.session_state['ins'] = 0
+    st.session_state['bmi'] = 10.0
+    st.session_state['dpf'] = 0.0
+    st.session_state['skin'] = 0
+
+# =========================
 # LOAD MODEL
 # =========================
 model = pickle.load(open('diabetes_model (2).sav', 'rb'))
@@ -107,31 +121,10 @@ with col_form:
         predict_btn = st.button('🔍 Prediksi Diabetes')
     
     with btn_col2:
-        # Tombol reset sekarang akan memanggil fungsi rerun untuk membersihkan input dan hasil
-        reset_btn = st.button('🔄 Reset Input & Hasil')
+        # Menambahkan parameter on_click yang memanggil fungsi reset_inputs
+        reset_btn = st.button('🔄 Reset Input & Hasil', on_click=reset_inputs)
 
-    # =========================
-    # LOGIKA RESET
-    # =========================
-    if reset_btn:
-        # Nilai default disesuaikan dengan batas bawah (min_value) masing-masing input
-        default_values = {
-            'preg': 0, 
-            'gluc': 50, 
-            'bp': 40, 
-            'age': 10, 
-            'ins': 0, 
-            'bmi': 10.0, 
-            'dpf': 0.0, 
-            'skin': 0
-        }
-        
-        # Mengembalikan setiap input ke nilai defaultnya
-        for key, val in default_values.items():
-            if key in st.session_state:
-                st.session_state[key] = val
-                
-        st.rerun()
+    # Blok 'if reset_btn:' DIHAPUS karena logika sudah diurus oleh on_click
 
     # =========================
     # LOGIKA PREDIKSI
