@@ -48,7 +48,8 @@ with col_info:
     - Tinggi: > 140
 
     **Tekanan Darah**
-    - Normal: 60 - 80 mmHg
+    - Normal: 60 - 120 mmHg
+    - Tinggi: > 125 mmHg
 
     **BMI**
     - Normal: 18.5 - 24.9
