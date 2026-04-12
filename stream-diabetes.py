@@ -13,18 +13,18 @@ st.write("Masukkan data kesehatan untuk memprediksi kemungkinan diabetes")
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
-    Pregnancies = st.number_input('Kehamilan', 0, 20)
+    Pregnancies = st.number_input('Kehamilan', 0, 15)
 with col2:
-    Glucose = st.number_input('Glukosa', 50, 300)
+    Glucose = st.number_input('Glukosa', 50, 400)
 with col3:
-    BloodPressure = st.number_input('Tekanan Darah', 40, 150)
+    BloodPressure = st.number_input('Tekanan Darah', 40, 200)
 with col4:
     Age = st.number_input('Usia', 10, 100)
 
 col5, col6, col7, col8 = st.columns(4)
 
 with col5:
-    Insulin = st.number_input('Insulin', 0, 300)
+    Insulin = st.number_input('Insulin', 0, 1000)
 with col6:
     BMI = st.number_input('BMI', 10.0, 60.0)
 with col7:
