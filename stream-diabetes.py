@@ -138,7 +138,7 @@ with col_form:
         prediction = model.predict(input_data)
         probability = model.predict_proba(input_data)
 
-        
+        prob_diabetes = probability[0][1] * 100
 
         # =========================
         # HASIL
