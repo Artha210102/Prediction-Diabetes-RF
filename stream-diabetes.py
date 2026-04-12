@@ -56,7 +56,7 @@ with col_info:
     """)
 
 # =========================
-# KANAN: FORM INPUT
+# KANAN: FORM INPUT & PREDIKSI
 # =========================
 with col_form:
 
@@ -96,39 +96,40 @@ with col_form:
         SkinThickness = st.number_input('Ketebalan Kulit', 0, 100)
         st.caption("Normal: 10 - 50 mm")
 
-# =========================
-# PREDIKSI
-# =========================
-st.markdown("---")
-
-if st.button('🔍 Prediksi Diabetes'):
-
-    input_data = pd.DataFrame(
-        [[Pregnancies, Glucose, BloodPressure, SkinThickness,
-          Insulin, BMI, DiabetesPedigreeFunction, Age]],
-        columns=[
-            'Pregnancies','Glucose','BloodPressure','SkinThickness',
-            'Insulin','BMI','DiabetesPedigreeFunction','Age'
-        ]
-    )
-
-    prediction = model.predict(input_data)
-    probability = model.predict_proba(input_data)
-
-    prob_diabetes = probability[0][1] * 100
-
     # =========================
-    # HASIL
+    # PREDIKSI (DIPINDAH KE SINI)
     # =========================
-    if prediction[0] == 1:
-        st.error(f'⚠️ Pasien berisiko Diabetes ({prob_diabetes:.2f}%)')
-    else:
-        st.success(f'✅ Pasien tidak berisiko Diabetes ({100 - prob_diabetes:.2f}%)')
+    st.write("") # Memberikan sedikit jarak kosong
+    st.markdown("---") # Opsional: Garis pembatas di dalam kolom kanan
 
-    # Progress bar visual
-    st.progress(int(prob_diabetes))
+    if st.button('🔍 Prediksi Diabetes'):
 
-    # =========================
-    # CATATAN
-    # =========================
-    st.info("Catatan: Ini hanya prediksi berbasis machine learning, bukan diagnosis medis.")
+        input_data = pd.DataFrame(
+            [[Pregnancies, Glucose, BloodPressure, SkinThickness,
+              Insulin, BMI, DiabetesPedigreeFunction, Age]],
+            columns=[
+                'Pregnancies','Glucose','BloodPressure','SkinThickness',
+                'Insulin','BMI','DiabetesPedigreeFunction','Age'
+            ]
+        )
+
+        prediction = model.predict(input_data)
+        probability = model.predict_proba(input_data)
+
+        prob_diabetes = probability[0][1] * 100
+
+        # =========================
+        # HASIL
+        # =========================
+        if prediction[0] == 1:
+            st.error(f'⚠️ Pasien berisiko Diabetes ({prob_diabetes:.2f}%)')
+        else:
+            st.success(f'✅ Pasien tidak berisiko Diabetes ({100 - prob_diabetes:.2f}%)')
+
+        # Progress bar visual
+        st.progress(int(prob_diabetes))
+
+        # =========================
+        # CATATAN
+        # =========================
+        st.info("Catatan: Ini hanya prediksi berbasis machine learning, bukan diagnosis medis.")
