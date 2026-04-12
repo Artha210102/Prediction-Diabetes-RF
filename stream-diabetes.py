@@ -114,11 +114,24 @@ with col_form:
     # LOGIKA RESET
     # =========================
     if reset_btn:
-        # Menghapus state input agar kembali ke nilai default
-        for key in ['preg', 'gluc', 'bp', 'age', 'ins', 'bmi', 'dpf', 'skin']:
+        # Nilai default disesuaikan dengan batas bawah (min_value) masing-masing input
+        default_values = {
+            'preg': 0, 
+            'gluc': 50, 
+            'bp': 40, 
+            'age': 10, 
+            'ins': 0, 
+            'bmi': 10.0, 
+            'dpf': 0.0, 
+            'skin': 0
+        }
+        
+        # Mengembalikan setiap input ke nilai defaultnya
+        for key, val in default_values.items():
             if key in st.session_state:
-                st.session_state[key] = 0 if key != 'bmi' and key != 'dpf' else 0.0
-        st.rerun() 
+                st.session_state[key] = val
+                
+        st.rerun()
 
     # =========================
     # LOGIKA PREDIKSI
