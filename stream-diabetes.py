@@ -13,7 +13,7 @@ model = pickle.load(open('diabetes_model (2).sav', 'rb'))
 st.set_page_config(page_title="Prediksi Diabetes", layout="wide")
 
 st.title('🩺 Prediksi Diabetes')
-st.write("Masukkan data kesehatan untuk memprediksi kemungkinan diabetes")
+st.write("Masukkan data kesehatan untuk deteksi dini risiko diabetes")
 
 st.markdown("---")
 
@@ -48,7 +48,6 @@ with col_info:
 
     **Riwayat Diabetes**
     - Rendah: 0.0 - 0.3
-    - Sedang: 0.3 - 0.7
     - Tinggi: > 0.7
 
     **Usia**
@@ -62,7 +61,6 @@ with col_form:
 
     col1, col2, col3, col4 = st.columns(4)
 
-    # Menambahkan parameter 'key' pada setiap input agar bisa di-reset
     with col1:
         Pregnancies = st.number_input('Kehamilan', 0, 15, key='preg')
         st.caption("Jumlah kehamilan")
@@ -101,25 +99,26 @@ with col_form:
     st.markdown("---") 
 
     # =========================
-    # TOMBOL PREDIKSI & RESET BERDAMPINGAN
+    # TOMBOL PREDIKSI & RESET
     # =========================
-    btn_col1, btn_col2 = st.columns([1, 4]) # Rasio kolom disesuaikan agar rapi
+    btn_col1, btn_col2 = st.columns([1, 4]) 
 
     with btn_col1:
         predict_btn = st.button('🔍 Prediksi Diabetes')
     
     with btn_col2:
-        reset_btn = st.button('🔄 Reset')
+        # Tombol reset sekarang akan memanggil fungsi rerun untuk membersihkan input dan hasil
+        reset_btn = st.button('🔄 Reset Input & Hasil')
 
     # =========================
     # LOGIKA RESET
     # =========================
     if reset_btn:
-        # Menghapus semua nilai input dari session state berdasarkan key
+        # Menghapus state input agar kembali ke nilai default
         for key in ['preg', 'gluc', 'bp', 'age', 'ins', 'bmi', 'dpf', 'skin']:
             if key in st.session_state:
-                del st.session_state[key]
-        st.rerun() # Refresh halaman untuk menerapkan reset secara visual
+                st.session_state[key] = 0 if key != 'bmi' and key != 'dpf' else 0.0
+        st.rerun() 
 
     # =========================
     # LOGIKA PREDIKSI
@@ -135,23 +134,28 @@ with col_form:
             ]
         )
 
-        prediction = model.predict(input_data)
+        # Mendapatkan probabilitas
         probability = model.predict_proba(input_data)
-
-        prob_diabetes = probability[0][1] * 100
+        prob_diabetes = probability[0][1] # Nilai antara 0 sampai 1
 
         # =========================
-        # HASIL
+        # HASIL BERDASARKAN KATEGORI
         # =========================
-        if prediction[0] == 1:
-            st.error(f'⚠️ Pasien berisiko Diabetes ({prob_diabetes:.2f}%)')
+        st.subheader("Hasil Analisis:")
+
+        if prob_diabetes < 0.3:
+            st.success('✅ **Risiko Rendah**')
+            st.write("Berdasarkan data yang dimasukkan, indikasi diabetes saat ini rendah. Tetap jaga pola makan dan olahraga teratur.")
+        
+        elif 0.3 <= prob_diabetes <= 0.7:
+            st.warning('⚠️ **Risiko Sedang**')
+            st.write("Terdapat beberapa indikator yang perlu diperhatikan. Disarankan untuk mulai mengurangi konsumsi gula dan memantau kesehatan secara berkala.")
+        
         else:
-            st.success(f'✅ Pasien tidak berisiko Diabetes ({100 - prob_diabetes:.2f}%)')
-
-        # Progress bar visual
-        st.progress(int(prob_diabetes))
+            st.error('🚨 **Risiko Tinggi**')
+            st.write("Data menunjukkan kecenderungan risiko yang tinggi. Sangat disarankan untuk melakukan pemeriksaan medis lebih lanjut (Tes HbA1c atau GDS) ke dokter.")
 
         # =========================
-        # CATATAN
+        # CATATAN KESELAMATAN
         # =========================
-        st.info("Catatan: Ini hanya prediksi berbasis machine learning, bukan diagnosis medis.")
+        st.info("**Penting:** Ini adalah alat skrining awal berbasis kecerdasan buatan, bukan diagnosa medis resmi. Silakan berkonsultasi dengan tenaga medis profesional untuk hasil yang akurat.")
