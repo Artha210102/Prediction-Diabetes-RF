@@ -62,47 +62,69 @@ with col_form:
 
     col1, col2, col3, col4 = st.columns(4)
 
+    # Menambahkan parameter 'key' pada setiap input agar bisa di-reset
     with col1:
-        Pregnancies = st.number_input('Kehamilan', 0, 15)
+        Pregnancies = st.number_input('Kehamilan', 0, 15, key='preg')
         st.caption("Jumlah kehamilan")
 
     with col2:
-        Glucose = st.number_input('Glukosa', 50, 400)
+        Glucose = st.number_input('Glukosa', 50, 400, key='gluc')
         st.caption("Normal: 70 - 140")
 
     with col3:
-        BloodPressure = st.number_input('Tekanan Darah', 40, 200)
+        BloodPressure = st.number_input('Tekanan Darah', 40, 200, key='bp')
         st.caption("Normal: 60 - 80 mmHg")
 
     with col4:
-        Age = st.number_input('Usia', 10, 100)
+        Age = st.number_input('Usia', 10, 100, key='age')
         st.caption("Risiko meningkat > 40")
 
     col5, col6, col7, col8 = st.columns(4)
 
     with col5:
-        Insulin = st.number_input('Insulin', 0, 1000)
+        Insulin = st.number_input('Insulin', 0, 1000, key='ins')
         st.caption("Normal: 16 - 166")
 
     with col6:
-        BMI = st.number_input('BMI', 10.0, 60.0)
+        BMI = st.number_input('BMI', 10.0, 60.0, key='bmi')
         st.caption("Normal: 18.5 - 24.9")
 
     with col7:
-        DiabetesPedigreeFunction = st.number_input('Riwayat Diabetes', 0.0, 2.5)
+        DiabetesPedigreeFunction = st.number_input('Riwayat Diabetes', 0.0, 2.5, key='dpf')
         st.caption("0.0 rendah | >0.7 tinggi")
 
     with col8:
-        SkinThickness = st.number_input('Ketebalan Kulit', 0, 100)
+        SkinThickness = st.number_input('Ketebalan Kulit', 0, 100, key='skin')
         st.caption("Normal: 10 - 50 mm")
 
-    # =========================
-    # PREDIKSI (DIPINDAH KE SINI)
-    # =========================
-    st.write("") # Memberikan sedikit jarak kosong
-    st.markdown("---") # Opsional: Garis pembatas di dalam kolom kanan
+    st.write("") 
+    st.markdown("---") 
 
-    if st.button('🔍 Prediksi Diabetes'):
+    # =========================
+    # TOMBOL PREDIKSI & RESET BERDAMPINGAN
+    # =========================
+    btn_col1, btn_col2 = st.columns([1, 4]) # Rasio kolom disesuaikan agar rapi
+
+    with btn_col1:
+        predict_btn = st.button('🔍 Prediksi Diabetes')
+    
+    with btn_col2:
+        reset_btn = st.button('🔄 Reset')
+
+    # =========================
+    # LOGIKA RESET
+    # =========================
+    if reset_btn:
+        # Menghapus semua nilai input dari session state berdasarkan key
+        for key in ['preg', 'gluc', 'bp', 'age', 'ins', 'bmi', 'dpf', 'skin']:
+            if key in st.session_state:
+                del st.session_state[key]
+        st.rerun() # Refresh halaman untuk menerapkan reset secara visual
+
+    # =========================
+    # LOGIKA PREDIKSI
+    # =========================
+    if predict_btn:
 
         input_data = pd.DataFrame(
             [[Pregnancies, Glucose, BloodPressure, SkinThickness,
@@ -116,7 +138,7 @@ with col_form:
         prediction = model.predict(input_data)
         probability = model.predict_proba(input_data)
 
-        prob_diabetes = probability[0][1] * 100
+        
 
         # =========================
         # HASIL
