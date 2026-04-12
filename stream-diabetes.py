@@ -8,16 +8,25 @@ import pandas as pd
 model = pickle.load(open('diabetes_model (2).sav', 'rb'))
 
 # =========================
-# SESSION STATE
-# =========================
-if "result" not in st.session_state:
-    st.session_state.result = None
-
-# =========================
 # TITLE
 # =========================
 st.title('🩺 Prediksi Diabetes')
 st.write("Masukkan data kesehatan untuk memprediksi kemungkinan diabetes")
+
+# =========================
+# SESSION STATE (UNTUK RESET)
+# =========================
+if "input_data" not in st.session_state:
+    st.session_state.input_data = {
+        "Pregnancies": 0,
+        "Glucose": 100,
+        "BloodPressure": 70,
+        "SkinThickness": 20,
+        "Insulin": 80,
+        "BMI": 22.0,
+        "DiabetesPedigreeFunction": 0.2,
+        "Age": 25
+    }
 
 # =========================
 # LAYOUT
@@ -25,7 +34,7 @@ st.write("Masukkan data kesehatan untuk memprediksi kemungkinan diabetes")
 col_left, col_right = st.columns([1, 2])
 
 # =========================
-# INFO KIRI
+# SIDEBAR INFO (KIRI)
 # =========================
 with col_left:
     st.info("""
@@ -58,71 +67,96 @@ with col_left:
     """)
 
 # =========================
-# INPUT KANAN
+# INPUT FORM (KANAN)
 # =========================
 with col_right:
-
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        Pregnancies = st.number_input('Kehamilan', 0, 15)
+        Pregnancies = st.number_input(
+            'Kehamilan', 0, 15, value=st.session_state.input_data["Pregnancies"]
+        )
     with col2:
-        Glucose = st.number_input('Glukosa', 50, 400)
+        Glucose = st.number_input(
+            'Glukosa', 50, 400, value=st.session_state.input_data["Glucose"]
+        )
     with col3:
-        BloodPressure = st.number_input('Tekanan Darah', 40, 200)
+        BloodPressure = st.number_input(
+            'Tekanan Darah', 40, 200, value=st.session_state.input_data["BloodPressure"]
+        )
     with col4:
-        Age = st.number_input('Usia', 10, 100)
+        Age = st.number_input(
+            'Usia', 10, 100, value=st.session_state.input_data["Age"]
+        )
 
     col5, col6, col7, col8 = st.columns(4)
 
     with col5:
-        Insulin = st.number_input('Insulin', 0, 1000)
+        Insulin = st.number_input(
+            'Insulin', 0, 1000, value=st.session_state.input_data["Insulin"]
+        )
     with col6:
-        BMI = st.number_input('BMI', 10.0, 60.0)
+        BMI = st.number_input(
+            'BMI', 10.0, 60.0, value=st.session_state.input_data["BMI"]
+        )
     with col7:
-        DiabetesPedigreeFunction = st.number_input('Riwayat Diabetes', 0.0, 2.5)
+        DiabetesPedigreeFunction = st.number_input(
+            'Riwayat Diabetes', 0.0, 2.5,
+            value=st.session_state.input_data["DiabetesPedigreeFunction"]
+        )
     with col8:
-        SkinThickness = st.number_input('Ketebalan Kulit', 0, 100)
+        SkinThickness = st.number_input(
+            'Ketebalan Kulit', 0, 100,
+            value=st.session_state.input_data["SkinThickness"]
+        )
 
     # =========================
-    # BUTTON
+    # BUTTON (DI BAWAH INPUT)
     # =========================
     col_btn1, col_btn2 = st.columns(2)
 
     with col_btn1:
-        if st.button('🔍 Prediksi Diabetes'):
-            input_data = pd.DataFrame(
-                [[Pregnancies, Glucose, BloodPressure, SkinThickness,
-                  Insulin, BMI, DiabetesPedigreeFunction, Age]],
-                columns=[
-                    'Pregnancies','Glucose','BloodPressure','SkinThickness',
-                    'Insulin','BMI','DiabetesPedigreeFunction','Age'
-                ]
-            )
-
-            prediction = model.predict(input_data)
-
-            if prediction[0] == 1:
-                st.session_state.result = "risk"
-            else:
-                st.session_state.result = "no_risk"
+        predict_btn = st.button('🔍 Prediksi Diabetes')
 
     with col_btn2:
-        if st.button('🔄 Reset Hasil'):
-            st.session_state.result = None
+        reset_btn = st.button('🔄 Reset Input')
 
 # =========================
-# HASIL (DI BAWAH BUTTON)
+# RESET LOGIC
 # =========================
-st.write("---")
-
-if st.session_state.result == "risk":
-    st.error('⚠️ Pasien berisiko Diabetes')
-
-elif st.session_state.result == "no_risk":
-    st.success('✅ Pasien tidak berisiko Diabetes')
+if reset_btn:
+    st.session_state.input_data = {
+        "Pregnancies": 0,
+        "Glucose": 100,
+        "BloodPressure": 70,
+        "SkinThickness": 20,
+        "Insulin": 80,
+        "BMI": 22.0,
+        "DiabetesPedigreeFunction": 0.2,
+        "Age": 25
+    }
+    st.rerun()
 
 # =========================
-# CATATAN (PINDAH KE BAWAH)
+# PREDIKSI
 # =========================
-st.info("Catatan: Ini hanya prediksi berbasis machine learning, bukan diagnosis medis.")
+if predict_btn:
+    input_data = pd.DataFrame(
+        [[Pregnancies, Glucose, BloodPressure, SkinThickness,
+          Insulin, BMI, DiabetesPedigreeFunction, Age]],
+        columns=[
+            'Pregnancies','Glucose','BloodPressure','SkinThickness',
+            'Insulin','BMI','DiabetesPedigreeFunction','Age'
+        ]
+    )
+
+    prediction = model.predict(input_data)
+
+    st.write("---")
+
+    if prediction[0] == 1:
+        st.error('⚠️ Pasien berisiko Diabetes')
+    else:
+        st.success('✅ Pasien tidak berisiko Diabetes')
+
+    st.info("Catatan: Ini hanya prediksi berbasis machine learning, bukan diagnosis medis.")
