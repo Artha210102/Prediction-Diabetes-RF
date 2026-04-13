@@ -86,7 +86,7 @@ with col_form:
 
     with col3:
         BloodPressure = st.number_input('Tekanan Darah', 40, 200, key='bp')
-        st.caption("Normal: 60 - 80 mmHg")
+        st.caption("Normal: 60 - 120 mmHg")
 
     with col4:
         Age = st.number_input('Usia', 10, 100, key='age')
